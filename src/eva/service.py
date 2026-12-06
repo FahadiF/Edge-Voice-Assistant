@@ -32,6 +32,29 @@ def pid_file(paths: AppPaths) -> Path:
     return paths.config_dir / _PID_FILENAME
 
 
+def _is_python_process(proc: psutil.Process) -> bool:
+    """Return True if *proc* is backed by a Python interpreter.
+
+    On Linux, console entry-point scripts (e.g. ``eva`` or ``pytest``) report
+    the script name in ``proc.name()`` rather than ``python``, while
+    ``proc.exe()`` or ``proc.cmdline()[0]`` identifies the interpreter.
+    """
+    candidates = [proc.name()]
+    for attr in ("exe", "cmdline"):
+        getter = getattr(proc, attr, None)
+        if getter is None:
+            continue
+        try:
+            value = getter()
+        except psutil.Error:
+            continue
+        if isinstance(value, str) and value:
+            candidates.append(value)
+        elif isinstance(value, list) and value and isinstance(value[0], str):
+            candidates.append(value[0])
+    return any("python" in candidate.lower() for candidate in candidates if candidate)
+
+
 def read_server_pid(paths: AppPaths) -> int | None:
     """The recorded server PID, or None if absent/stale. A stale file (no
     such process, or the PID reused by an unrelated program) is removed."""
@@ -45,7 +68,7 @@ def read_server_pid(paths: AppPaths) -> int | None:
         return None
     try:
         # PID reuse guard: it must at least be a python process.
-        if "python" not in psutil.Process(pid).name().lower():
+        if not _is_python_process(psutil.Process(pid)):
             path.unlink(missing_ok=True)
             return None
     except psutil.Error:

@@ -178,11 +178,13 @@ class DesktopBridge:
         ``{"status": "error", "message": ...}``. Never raises across the
         bridge — a failure becomes a reported error, not a silent no-op (the
         whole point: the user must always know where the export went)."""
-        import webview
-
         window = self._window
         if window is None:  # bridge called before the window bound itself
             return {"status": "error", "message": "desktop window not ready"}
+        try:
+            import webview
+        except ImportError:
+            return {"status": "error", "message": "pywebview is not installed"}
         try:
             result = window.create_file_dialog(
                 webview.FileDialog.SAVE,

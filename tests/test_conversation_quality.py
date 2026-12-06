@@ -49,9 +49,15 @@ class _FixedRetriever(MemoryRetriever):
         return self._results
 
 
-def _result(text: str, score: float, turn_id: int) -> MemorySearchResult:
+def _result(
+    text: str, score: float, turn_id: int, *, created_at: datetime | None = None
+) -> MemorySearchResult:
     turn = MemoryTurn(
-        id=turn_id, conversation_id="c", created_at=datetime.now(UTC), speaker="user", text=text
+        id=turn_id,
+        conversation_id="c",
+        created_at=created_at or datetime.now(UTC),
+        speaker="user",
+        text=text,
     )
     return MemorySearchResult(turn=turn, score=score, match_reason="semantic")
 
@@ -220,8 +226,15 @@ class TestRetrievedMemoryOrdering:
         """Highest-scored memory first in the block (the retriever sorts;
         the formatter must not reorder)."""
         conv = store.start_conversation()
+        # Equal timestamps isolate tie-break preservation (ADR-021 Amendment 3
+        # sorts newest-first; on ties Python's Timsort preserves score order).
+        ts = datetime.now(UTC)
         retriever = _FixedRetriever(
-            [_result("BEST", 0.9, 1), _result("MIDDLE", 0.5, 2), _result("WORST", 0.2, 3)]
+            [
+                _result("BEST", 0.9, 1, created_at=ts),
+                _result("MIDDLE", 0.5, 2, created_at=ts),
+                _result("WORST", 0.2, 3, created_at=ts),
+            ]
         )
 
         class _NullEmbedding:
