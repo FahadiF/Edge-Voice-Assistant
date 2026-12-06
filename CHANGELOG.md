@@ -6,6 +6,8 @@ first release onward.
 
 ## [Unreleased]
 
+- Fix offline loading after pinned Hugging Face model prefetch by recording the local default revision after integrity verification.
+
 ### 🔌 Provider abstraction (M7.4, ADR-029)
 
 - **The LLM port is transport-neutral.** `LLMEngine` now covers generation only
