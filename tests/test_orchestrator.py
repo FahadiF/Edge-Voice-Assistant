@@ -1388,7 +1388,7 @@ class TestTokenProducer:
             producer, drained = await self._drain(llm, stale=True)
             assert llm.aborted, "should_abort never reported the stale epoch"
             assert drained == [None]  # nothing generated, sentinel still sent
-            assert producer.finish_reason == "stop"  # type: ignore[attr-defined]
+            assert producer.finish_reason == "abort"  # type: ignore[attr-defined]
 
         asyncio.run(scenario())
 
