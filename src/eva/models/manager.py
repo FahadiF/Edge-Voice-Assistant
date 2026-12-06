@@ -22,6 +22,7 @@ import hashlib
 import json
 import logging
 import shutil
+import tempfile
 from collections.abc import Callable
 from pathlib import Path
 from typing import Literal
@@ -178,12 +179,15 @@ class ModelManager:
         snapshots = self._hf_snapshots(info)
         if not snapshots:
             return "not-applicable"
-        manifest_path = snapshots[0] / _INTEGRITY_MANIFEST_FILENAME
+        return self._verify_snapshot(snapshots[0])
+
+    def _verify_snapshot(self, snapshot: Path) -> IntegrityStatus:
+        manifest_path = snapshot / _INTEGRITY_MANIFEST_FILENAME
         if not manifest_path.exists():
             return "unverified"
         manifest: dict[str, str] = json.loads(manifest_path.read_text(encoding="utf-8"))
         for filename, expected_sha256 in manifest.items():
-            target = snapshots[0] / filename
+            target = snapshot / filename
             if not target.exists() or self._sha256_of(target) != expected_sha256:
                 return "corrupt"
         return "verified"
@@ -348,15 +352,33 @@ class ModelManager:
         logger.info("Model '%s' installed", info.id)
 
         snapshots = self._hf_snapshots(info)
+        if info.hf_revision:
+            # A SHA download does not create refs/main in the Hub cache. Only
+            # point the default offline loader at a complete, verified snapshot.
+            snapshots = [s for s in snapshots if s.name == info.hf_revision]
+            if not snapshots:
+                raise ModelError(f"Pinned snapshot for '{info.id}' is incomplete")
         if snapshots:
-            self._record_engine_snapshot_integrity(snapshots[0])
-            if self.verify_engine_snapshot(info.id) == "corrupt":
+            snapshot = snapshots[0]
+            self._record_engine_snapshot_integrity(snapshot)
+            if self._verify_snapshot(snapshot) == "corrupt":
                 raise ModelError(
                     f"Model '{info.id}' failed integrity verification (checksum "
                     "mismatch against the manifest recorded at install time) — "
                     "the cached files appear corrupted on disk. Remove and "
                     f"re-download: eva models remove {info.id}"
                 )
+            if info.hf_revision:
+                refs = self._hf_cache_dir(info) / "refs"
+                refs.mkdir(parents=True, exist_ok=True)
+                # Publish the local alias atomically after integrity verification.
+                with tempfile.NamedTemporaryFile(dir=refs, delete=False) as handle:
+                    temporary = Path(handle.name)
+                try:
+                    temporary.write_text(snapshot.name, encoding="utf-8")
+                    temporary.replace(refs / "main")
+                finally:
+                    temporary.unlink(missing_ok=True)
 
     def _download_file(
         self, file: ModelFile, target: Path, progress: ProgressCallback | None

@@ -23,6 +23,7 @@ import numpy as np
 import pytest
 
 from eva.audio.segmenter import UtteranceEnd
+from eva.config.paths import AppPaths
 from eva.config.settings import Settings
 from eva.conversation.orchestrator import Orchestrator
 from eva.core import net
@@ -498,3 +499,31 @@ class TestOpenAICompatibleProviderIsLoopbackOnly:
         # Rejected at construction, before any socket was ever opened — the
         # guard never even had to act.
         assert block_egress == []
+
+
+def test_pinned_prefetch_resolves_default_revision_offline(
+    app_paths: AppPaths, monkeypatch: pytest.MonkeyPatch, block_egress: list[object]
+) -> None:
+    from huggingface_hub import snapshot_download
+
+    from eva.models.manager import ModelManager
+
+    manager = ModelManager(app_paths)
+    info = manager.info("faster-whisper/small")
+    cache = app_paths.models_dir / info.kind
+    snapshot = cache / f"models--{info.hf_repo.replace('/', '--')}" / "snapshots" / info.hf_revision
+
+    def fake_prefetch(**kwargs: object) -> str:
+        assert kwargs["revision"] == info.hf_revision
+        snapshot.mkdir(parents=True)
+        (snapshot / "config.json").write_text("{}", encoding="utf-8")
+        (snapshot / "model.bin").write_bytes(b"weights")
+        return str(snapshot)
+
+    with monkeypatch.context() as patch:
+        patch.setattr("huggingface_hub.snapshot_download", fake_prefetch)
+        manager.download(info.id)
+
+    resolved = snapshot_download(repo_id=info.hf_repo, cache_dir=cache, local_files_only=True)
+    assert Path(resolved) == snapshot
+    assert block_egress == []
