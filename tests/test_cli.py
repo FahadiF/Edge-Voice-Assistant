@@ -163,3 +163,22 @@ def test_serve_command_starts_uvicorn(monkeypatch: pytest.MonkeyPatch) -> None:
     # The graceful-stop hook is registered on the app's ServerState.
     app = calls["app"]
     assert app.state.eva.shutdown_callback is not None  # type: ignore[attr-defined]
+
+
+@pytest.mark.parametrize("page", ["models", "voices", "settings", "diagnostics"])
+def test_open_subcommand_delegates(monkeypatch: pytest.MonkeyPatch, page: str) -> None:
+    calls: list[str] = []
+
+    def fake_main(*, page: str) -> int:
+        calls.append(page)
+        return 1
+
+    monkeypatch.setattr("eva.desktop.main", fake_main)
+    assert main(["open", page]) == 1
+    assert calls == [page]
+
+
+def test_open_rejects_unknown_page() -> None:
+    with pytest.raises(SystemExit) as excinfo:
+        main(["open", "unknown"])
+    assert excinfo.value.code == 2

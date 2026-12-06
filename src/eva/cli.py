@@ -143,6 +143,13 @@ def _cmd_desktop(_args: argparse.Namespace) -> int:
     return desktop_main()
 
 
+def _cmd_open(args: argparse.Namespace) -> int:
+    """Open a specific page using the existing desktop lifecycle."""
+    from eva.desktop import main as desktop_main
+
+    return desktop_main(page=args.page)
+
+
 def _cmd_capture_test(args: argparse.Namespace) -> int:
     from pathlib import Path
 
@@ -1242,6 +1249,10 @@ def build_parser() -> argparse.ArgumentParser:
         "desktop", help="Open the native desktop window (same as the `eva-desktop` script)"
     )
     p_desktop.set_defaults(func=_cmd_desktop)
+
+    p_open = sub.add_parser("open", help="Open a specific page in the native desktop window")
+    p_open.add_argument("page", choices=["models", "voices", "settings", "diagnostics"])
+    p_open.set_defaults(func=_cmd_open)
 
     p_run = sub.add_parser("run", help="Start the voice assistant (guided setup on first run)")
     p_run.add_argument("--yes", "-y", action="store_true", help="Auto-confirm setup prompts")
