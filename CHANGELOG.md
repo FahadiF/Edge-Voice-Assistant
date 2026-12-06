@@ -8,6 +8,8 @@ first release onward.
 
 - Fix offline loading after pinned Hugging Face model prefetch by recording the local default revision after integrity verification.
 
+- Add `eva open <page>` to launch the native desktop window directly on models, voices, settings, or diagnostics.
+
 ### 🔌 Provider abstraction (M7.4, ADR-029)
 
 - **The LLM port is transport-neutral.** `LLMEngine` now covers generation only

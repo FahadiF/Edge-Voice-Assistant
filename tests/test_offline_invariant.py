@@ -23,6 +23,7 @@ import numpy as np
 import pytest
 
 from eva.audio.segmenter import UtteranceEnd
+from eva.config.paths import AppPaths
 from eva.config.settings import Settings
 from eva.conversation.orchestrator import Orchestrator
 from eva.core import net

@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator
 from datetime import UTC, datetime
 
-from eva.llm.base import ChatMessage, GenerationParams, LLMEngine
+from eva.core.tools import ToolDefinition
+from eva.llm.base import ChatMessage, GenerationOutcome, GenerationParams, LLMEngine
 from eva.memory.models import MemoryTurn
 from eva.memory.summarizer import LLMSummarizer
 
@@ -23,9 +24,12 @@ class _FakeLLM(LLMEngine):
         messages: list[ChatMessage],
         params: GenerationParams,
         should_abort: Callable[[], bool],
-    ) -> Iterator[str]:
+        *,
+        tools: tuple[ToolDefinition, ...] = (),
+    ) -> Generator[str, None, GenerationOutcome]:
         self.received_messages = messages
         yield from self.tokens
+        return GenerationOutcome(reason="stop")
 
 
 def _turn(speaker: str, text: str) -> MemoryTurn:

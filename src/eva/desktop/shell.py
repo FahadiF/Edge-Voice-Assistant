@@ -108,8 +108,11 @@ def _route_of(url: str) -> str:
     return f"#{fragment}" if fragment else ""
 
 
-def _initial_url(host: str, port: int, state: DesktopState) -> str:
+def _initial_url(host: str, port: int, state: DesktopState, page: str | None = None) -> str:
     base = f"http://{display_host(host)}:{port}/"
+    # The web UI uses BrowserRouter; explicit deep links use a pathname.
+    if page is not None:
+        return base + page
     return base + state.last_route if state.last_route else base
 
 
@@ -206,7 +209,7 @@ class DesktopBridge:
         return {"status": "saved", "path": str(path)}
 
 
-def main() -> int:
+def main(*, page: str | None = None) -> int:
     try:
         import webview  # optional extra; guarded so the base install never needs it
     except ImportError:
@@ -261,13 +264,13 @@ def main() -> int:
     # (show/hide/restore/destroy/events/evaluate_js/geometry), so treat as Any.
     window: Any = webview.create_window(
         "Edge Voice Assistant",
-        _initial_url(host, port, state),
+        _initial_url(host, port, state, page),
         width=state.width,
         height=state.height,
         x=state.x,
         y=state.y,
         min_size=(MIN_WIDTH, MIN_HEIGHT),
-        hidden=start_hidden,  # start-minimized to the tray
+        hidden=start_hidden and page is None,  # start-minimized to the tray
         js_api=bridge,
     )
     bridge._window = window  # the bridge needs the window for the Save dialog

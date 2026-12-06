@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import time
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator, Iterator
 from typing import overload
 
 import numpy as np
@@ -35,8 +35,9 @@ from eva.core.events import (
     TurnCancelled,
     TurnFinished,
 )
+from eva.core.tools import ToolDefinition
 from eva.embedding.base import EmbeddingProvider
-from eva.llm.base import ChatMessage, GenerationParams, LLMEngine
+from eva.llm.base import ChatMessage, GenerationOutcome, GenerationParams, LLMEngine
 from eva.memory.base import MemoryRetriever
 from eva.memory.models import MemorySearchResult, MemoryTurn
 from eva.metrics.diagnostics import sample_resources
@@ -83,16 +84,19 @@ class FakeLLM(LLMEngine):
         messages: list[ChatMessage],
         params: GenerationParams,
         should_abort: Callable[[], bool],
-    ) -> Iterator[str]:
+        *,
+        tools: tuple[ToolDefinition, ...] = (),
+    ) -> Generator[str, None, GenerationOutcome]:
         # Honor max_tokens like the real engine does — the auto-title
         # generation (M5.4) relies on its 16-token cap being respected.
         for token in self.tokens[: params.max_tokens]:
             if should_abort():
                 self.aborted = True
-                return
+                return GenerationOutcome(reason="abort")
             if self.delay_s:
                 time.sleep(self.delay_s)
             yield token
+        return GenerationOutcome(reason="stop")
 
 
 class FakeTTS(TTSEngine):
@@ -902,7 +906,9 @@ class TestFailures:
                 messages: list[ChatMessage],
                 params: GenerationParams,
                 should_abort: Callable[[], bool],
-            ) -> Iterator[str]:
+                *,
+                tools: tuple[ToolDefinition, ...] = (),
+            ) -> Generator[str, None, GenerationOutcome]:
                 raise RuntimeError("llm broken")
                 yield ""  # pragma: no cover
 
@@ -1299,11 +1305,6 @@ class TestTokenProducer:
         asyncio.run(scenario())
 
     def test_finish_reason_comes_from_the_generators_return_value(self) -> None:
-        from collections.abc import Generator
-
-        from eva.core.tools import ToolDefinition
-        from eva.llm.base import GenerationOutcome
-
         class _LengthCappedLLM(LLMEngine):
             def load(self) -> None: ...
             def unload(self) -> None: ...
@@ -1334,12 +1335,14 @@ class TestTokenProducer:
             def load(self) -> None: ...
             def unload(self) -> None: ...
 
-            def stream(  # type: ignore[override]
+            def stream(
                 self,
                 messages: list[ChatMessage],
                 params: GenerationParams,
                 should_abort: Callable[[], bool],
-            ) -> Iterator[str]:
+                *,
+                tools: tuple[ToolDefinition, ...] = (),
+            ) -> Generator[str, None, GenerationOutcome]:
                 yield "partial"
                 raise RuntimeError("llm exploded")
 
@@ -1357,12 +1360,14 @@ class TestTokenProducer:
             def load(self) -> None: ...
             def unload(self) -> None: ...
 
-            def stream(  # type: ignore[override]
+            def stream(
                 self,
                 messages: list[ChatMessage],
                 params: GenerationParams,
                 should_abort: Callable[[], bool],
-            ) -> Iterator[str]:
+                *,
+                tools: tuple[ToolDefinition, ...] = (),
+            ) -> Generator[str, None, GenerationOutcome]:
                 try:
                     yield "x"
                     raise RuntimeError("boom")
@@ -1383,7 +1388,7 @@ class TestTokenProducer:
             producer, drained = await self._drain(llm, stale=True)
             assert llm.aborted, "should_abort never reported the stale epoch"
             assert drained == [None]  # nothing generated, sentinel still sent
-            assert producer.finish_reason == "stop"  # type: ignore[attr-defined]
+            assert producer.finish_reason == "abort"  # type: ignore[attr-defined]
 
         asyncio.run(scenario())
 

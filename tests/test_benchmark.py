@@ -6,14 +6,15 @@ computed from the streaming TTS path (ADR-018), not full-sentence synthesis.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator, Iterator
 
 import numpy as np
 
 from eva.asr.base import ASREngine, TranscriptionResult
 from eva.audio.frames import Frame
 from eva.benchmark.pipeline import PipelineBenchmark
-from eva.llm.base import ChatMessage, GenerationParams, LLMEngine
+from eva.core.tools import ToolDefinition
+from eva.llm.base import ChatMessage, GenerationOutcome, GenerationParams, LLMEngine
 from eva.tts.base import TTSEngine
 
 
@@ -36,8 +37,11 @@ class _FakeLLM(LLMEngine):
         messages: list[ChatMessage],
         params: GenerationParams,
         should_abort: Callable[[], bool],
-    ) -> Iterator[str]:
+        *,
+        tools: tuple[ToolDefinition, ...] = (),
+    ) -> Generator[str, None, GenerationOutcome]:
         yield from ["It ", "is ", "sunny. ", "Enjoy ", "your ", "day!"]
+        return GenerationOutcome(reason="stop")
 
 
 class _StreamingFakeTTS(TTSEngine):
