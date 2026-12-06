@@ -6,7 +6,7 @@ combined into an Assistant-shaped object for `ServerState.start_engine()`.
 from __future__ import annotations
 
 import uuid
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator
 from datetime import UTC, datetime
 from typing import Any
 
@@ -19,8 +19,9 @@ from eva.config.settings import Settings
 from eva.conversation.orchestrator import Orchestrator
 from eva.core.errors import MemoryNotFoundError
 from eva.core.events import EventBus
+from eva.core.tools import ToolDefinition
 from eva.engine import Assistant
-from eva.llm.base import ChatMessage, GenerationParams, LLMEngine
+from eva.llm.base import ChatMessage, GenerationOutcome, GenerationParams, LLMEngine
 from eva.memory.base import MemoryStore, UserProfileStore
 from eva.memory.models import (
     MemoryConversation,
@@ -68,11 +69,14 @@ class FakeLLM(LLMEngine):
         messages: list[ChatMessage],
         params: GenerationParams,
         should_abort: Callable[[], bool],
-    ) -> Iterator[str]:
+        *,
+        tools: tuple[ToolDefinition, ...] = (),
+    ) -> Generator[str, None, GenerationOutcome]:
         for token in ["Hello", " there."]:
             if should_abort():
-                return
+                return GenerationOutcome(reason="abort")
             yield token
+        return GenerationOutcome(reason="stop")
 
 
 class FakeTTS(TTSEngine):
