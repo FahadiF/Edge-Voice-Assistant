@@ -6,6 +6,8 @@ first release onward.
 
 ## [Unreleased]
 
+- Add `eva open <page>` to launch the native desktop window directly on models, voices, settings, or diagnostics.
+
 ### 🔌 Provider abstraction (M7.4, ADR-029)
 
 - **The LLM port is transport-neutral.** `LLMEngine` now covers generation only

@@ -42,6 +42,10 @@ class TestRouteAndUrl:
         state = DesktopState(last_route="#/settings")
         assert _initial_url("127.0.0.1", 8765, state) == "http://127.0.0.1:8765/#/settings"
 
+    def test_initial_url_explicit_page_overrides_saved_route(self) -> None:
+        state = DesktopState(last_route="#/settings")
+        assert _initial_url("127.0.0.1", 8765, state, "models") == "http://127.0.0.1:8765/models"
+
     def test_initial_url_wildcard_host_becomes_localhost(self) -> None:
         assert _initial_url("0.0.0.0", 8765, DesktopState()).startswith("http://127.0.0.1:8765/")
 
