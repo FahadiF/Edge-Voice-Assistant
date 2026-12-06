@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 460" width="1120" height="460" role="img" aria-labelledby="title desc">
+  <title id="title">Edge Voice Assistant Layered Ports and Adapters Architecture</title>
+  <desc id="desc">Layered architecture of Edge Voice Assistant showing four thin clients (CLI, React Web UI, Desktop Shell, Plugins) talking to one headless FastAPI Platform API, which owns the asyncio Turn Orchestrator and EventBus over ten decoupled ports and registries.</desc>
+  <defs>
+    <style>
+      .bg { fill: #0f172a; }
+      .layer { fill: #1e293b; stroke: #334155; stroke-width: 1.5; rx: 12; }
+      .card { fill: #162033; stroke: #475569; stroke-width: 1.4; rx: 8; }
+      .card-hi { fill: #172554; stroke: #3b82f6; stroke-width: 1.8; rx: 8; }
+      .card-core { fill: #064e3b; stroke: #10b981; stroke-width: 1.6; rx: 8; }
+      .title { font: 700 20px 'Segoe UI', system-ui, -apple-system, sans-serif; fill: #f8fafc; }
+      .subtitle { font: 400 13px 'Segoe UI', system-ui, -apple-system, sans-serif; fill: #94a3b8; }
+      .sec { font: 700 11px 'Segoe UI', system-ui, -apple-system, sans-serif; fill: #64748b; letter-spacing: 0.08em; }
+      .nt { font: 700 12.5px 'Segoe UI', system-ui, -apple-system, sans-serif; fill: #f1f5f9; }
+      .ns { font: 400 11px 'Segoe UI', system-ui, -apple-system, sans-serif; fill: #94a3b8; }
+      .na { font: 600 10.5px 'Segoe UI', system-ui, -apple-system, sans-serif; fill: #38bdf8; }
+      .arrow { stroke: #38bdf8; stroke-width: 2; fill: none; marker-end: url(#arr); }
+      .rule { fill: #0b1220; stroke: #334155; stroke-width: 1; rx: 6; }
+      .rule-t { font: 600 11px 'Segoe UI', system-ui, -apple-system, sans-serif; fill: #cbd5e1; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1120" height="460" rx="14"/>
+
+  <text class="title" x="32" y="40">Edge Voice Assistant — Layered Ports &amp; Adapters Architecture</text>
+  <text class="subtitle" x="32" y="61">Four thin clients · One headless FastAPI + WebSocket engine · Strictly inward dependency direction (ADR-010, ADR-017, ADR-023)</text>
+
+  <!-- Layer 1: Clients -->
+  <rect class="layer" x="28" y="78" width="1064" height="84"/>
+  <text class="sec" x="44" y="96">CLIENTS (THIN — ZERO BUSINESS LOGIC)</text>
+  <rect class="card" x="44" y="104" width="242" height="46"/>
+  <text class="nt" x="165" y="124" text-anchor="middle">eva CLI</text>
+  <text class="ns" x="165" y="140" text-anchor="middle">run · start/stop · serve · diagnose</text>
+
+  <rect class="card" x="306" y="104" width="242" height="46"/>
+  <text class="nt" x="427" y="124" text-anchor="middle">React 18 + TypeScript Web UI</text>
+  <text class="ns" x="427" y="140" text-anchor="middle">OpenAPI-generated types · SPA</text>
+
+  <rect class="card" x="568" y="104" width="242" height="46"/>
+  <text class="nt" x="689" y="124" text-anchor="middle">Desktop Shell (eva-desktop)</text>
+  <text class="ns" x="689" y="140" text-anchor="middle">pywebview + pystray + ServerSupervisor</text>
+
+  <rect class="card" x="830" y="104" width="246" height="46"/>
+  <text class="nt" x="953" y="124" text-anchor="middle">Plugin SDK (eva.plugins)</text>
+  <text class="ns" x="953" y="140" text-anchor="middle">Manifest discovery · hot reload</text>
+
+  <!-- Arrows L1 -> L2 -->
+  <path class="arrow" d="M 165 162 L 165 182"/>
+  <path class="arrow" d="M 427 162 L 427 182"/>
+  <path class="arrow" d="M 689 162 L 689 182"/>
+  <path class="arrow" d="M 953 162 L 953 182"/>
+
+  <!-- Layer 2: Platform API & Engine -->
+  <rect class="layer" x="28" y="184" width="1064" height="92"/>
+  <text class="sec" x="44" y="202">HEADLESS PLATFORM API &amp; CONVERSATION ENGINE (eva.server · eva.engine · eva.conversation)</text>
+
+  <rect class="card-hi" x="44" y="212" width="324" height="52"/>
+  <text class="nt" x="206" y="234" text-anchor="middle">FastAPI REST + WebSocket</text>
+  <text class="ns" x="206" y="251" text-anchor="middle">~46 /api/v1/* endpoints · typed /api/v1/ws stream</text>
+
+  <rect class="card-hi" x="396" y="212" width="328" height="52"/>
+  <text class="nt" x="560" y="234" text-anchor="middle">Turn Orchestrator &amp; ServerState</text>
+  <text class="ns" x="560" y="251" text-anchor="middle">asyncio · turn epochs · engine lifecycle · EventBus</text>
+
+  <rect class="card-hi" x="752" y="212" width="324" height="52"/>
+  <text class="nt" x="914" y="234" text-anchor="middle">Offline Egress Boundary (eva.core.net)</text>
+  <text class="ns" x="914" y="251" text-anchor="middle">Single outbound gateway · socket-level test guard</text>
+
+  <!-- Arrows L2 -> L3 -->
+  <path class="arrow" d="M 560 276 L 560 296"/>
+
+  <!-- Layer 3: Subsystem Ports & Registries -->
+  <rect class="layer" x="28" y="298" width="1064" height="110"/>
+  <text class="sec" x="44" y="316">SUBSYSTEM PORTS &amp; RUNTIME REGISTRIES (NO LATERAL IMPORTS BETWEEN PEERS)</text>
+
+  <!-- Row 1 of ports (5 cards) -->
+  <rect class="card" x="44" y="324" width="198" height="34"/>
+  <text class="nt" x="143" y="345" text-anchor="middle">eva.vad · Silero v5</text>
+
+  <rect class="card" x="252" y="324" width="198" height="34"/>
+  <text class="nt" x="351" y="345" text-anchor="middle">eva.asr · faster-whisper</text>
+
+  <rect class="card" x="460" y="324" width="200" height="34"/>
+  <text class="nt" x="560" y="345" text-anchor="middle">eva.llm · llama.cpp / OpenAI</text>
+
+  <rect class="card" x="670" y="324" width="198" height="34"/>
+  <text class="nt" x="769" y="345" text-anchor="middle">eva.tts · Kokoro-82M</text>
+
+  <rect class="card" x="878" y="324" width="198" height="34"/>
+  <text class="nt" x="977" y="345" text-anchor="middle">eva.audio · PortAudio + AEC</text>
+
+  <!-- Row 2 of ports (5 cards) -->
+  <rect class="card" x="44" y="366" width="198" height="34"/>
+  <text class="nt" x="143" y="387" text-anchor="middle">eva.memory · SQLite FTS5</text>
+
+  <rect class="card" x="252" y="366" width="198" height="34"/>
+  <text class="nt" x="351" y="387" text-anchor="middle">eva.embedding · MiniLM</text>
+
+  <rect class="card" x="460" y="366" width="200" height="34"/>
+  <text class="nt" x="560" y="387" text-anchor="middle">eva.models · ModelManager</text>
+
+  <rect class="card" x="670" y="366" width="198" height="34"/>
+  <text class="nt" x="769" y="387" text-anchor="middle">eva.hardware · GPU presets</text>
+
+  <rect class="card-core" x="878" y="366" width="198" height="34"/>
+  <text class="nt" x="977" y="387" text-anchor="middle">eva.core · Zero EVA deps</text>
+
+  <!-- Footer -->
+  <rect class="rule" x="28" y="420" width="1064" height="26"/>
+  <text class="rule-t" x="560" y="437" text-anchor="middle">Architectural Invariant: No model or vendor name appears in eva.conversation — all implementations resolve via registries behind abstract ports</text>
+</svg>

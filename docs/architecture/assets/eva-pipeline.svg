@@ -1,0 +1,163 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 470" width="1120" height="470" role="img" aria-labelledby="title desc">
+  <title id="title">Edge Voice Assistant Concurrent Voice Pipeline and Barge-In Architecture</title>
+  <desc id="desc">Real-time streaming voice pipeline showing duplex PortAudio capture, WebRTC APM, Silero VAD, Speech Segmenter, Turn Orchestrator with epoch-based 40ms barge-in cancellation, faster-whisper ASR, SQLite WAL and MiniLM context builder, llama.cpp Qwen3.5-4B LLM, sentence chunker, Kokoro-82M TTS, and playback queue.</desc>
+  <defs>
+    <style>
+      .bg { fill: #0f172a; }
+      .panel { fill: #1e293b; stroke: #334155; stroke-width: 1.5; rx: 12; }
+      .box { fill: #162033; stroke: #475569; stroke-width: 1.5; rx: 10; }
+      .box-core { fill: #172554; stroke: #3b82f6; stroke-width: 2; rx: 10; }
+      .box-mem { fill: #1e1b4b; stroke: #818cf8; stroke-width: 1.5; rx: 10; }
+      .box-io { fill: #064e3b; stroke: #10b981; stroke-width: 1.5; rx: 20; }
+      .box-cancel { fill: #451a03; stroke: #f59e0b; stroke-width: 1.75; rx: 10; }
+      .title { font: 700 20px 'Segoe UI', system-ui, -apple-system, sans-serif; fill: #f8fafc; }
+      .subtitle { font: 400 13px 'Segoe UI', system-ui, -apple-system, sans-serif; fill: #94a3b8; }
+      .sec-label { font: 700 11px 'Segoe UI', system-ui, -apple-system, sans-serif; fill: #64748b; letter-spacing: 0.08em; }
+      .node-title { font: 700 13px 'Segoe UI', system-ui, -apple-system, sans-serif; fill: #f1f5f9; }
+      .node-sub { font: 400 11px 'Segoe UI', system-ui, -apple-system, sans-serif; fill: #94a3b8; }
+      .node-accent { font: 600 11px 'Segoe UI', system-ui, -apple-system, sans-serif; fill: #38bdf8; }
+      .node-warn { font: 700 12px 'Segoe UI', system-ui, -apple-system, sans-serif; fill: #fbbf24; }
+      .node-warn-sub { font: 400 11px 'Segoe UI', system-ui, -apple-system, sans-serif; fill: #fde68a; }
+      .arrow { stroke: #64748b; stroke-width: 2; fill: none; marker-end: url(#arr); }
+      .arrow-blue { stroke: #38bdf8; stroke-width: 2; fill: none; marker-end: url(#arr-blue); }
+      .arrow-warn { stroke: #f59e0b; stroke-width: 2; stroke-dasharray: 6 4; fill: none; marker-end: url(#arr-warn); }
+      .arrow-ref { stroke: #94a3b8; stroke-width: 1.5; stroke-dasharray: 4 4; fill: none; marker-end: url(#arr); }
+      .edge-label { font: 500 10.5px 'Segoe UI', system-ui, -apple-system, sans-serif; fill: #cbd5e1; }
+      .edge-warn { font: 600 10.5px 'Segoe UI', system-ui, -apple-system, sans-serif; fill: #fbbf24; }
+      .pill { fill: #0b1220; stroke: #334155; stroke-width: 1; rx: 6; }
+      .pill-text { font: 600 11px 'Segoe UI', system-ui, -apple-system, sans-serif; fill: #e2e8f0; }
+    </style>
+    <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+    <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
+    </marker>
+    <marker id="arr-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
+    </marker>
+  </defs>
+
+  <!-- Canvas -->
+  <rect class="bg" x="0" y="0" width="1120" height="470" rx="14"/>
+
+  <!-- Header -->
+  <text class="title" x="32" y="42">Edge Voice Assistant — Concurrent Streaming Pipeline &amp; Epoch Barge-In</text>
+  <text class="subtitle" x="32" y="64">100% local execution · Ports &amp; adapters over 10 interfaces · Reference hardware: RTX 3060 Laptop (3.9 / 6.1 GB VRAM)</text>
+
+  <!-- Top Row Panel: Audio Capture & Understanding -->
+  <rect class="panel" x="28" y="84" width="1064" height="128"/>
+  <text class="sec-label" x="44" y="104">1 · REAL-TIME CAPTURE, ENDPOINTING &amp; RECOGNITION</text>
+
+  <!-- Mic -->
+  <rect class="box-io" x="44" y="122" width="108" height="68"/>
+  <text class="node-title" x="98" y="151" text-anchor="middle">Microphone</text>
+  <text class="node-sub" x="98" y="170" text-anchor="middle">PortAudio 10 ms</text>
+
+  <!-- WebRTC APM -->
+  <rect class="box" x="184" y="122" width="150" height="68"/>
+  <text class="node-title" x="259" y="148" text-anchor="middle">WebRTC APM</text>
+  <text class="node-sub" x="259" y="166" text-anchor="middle">AEC · NS · AGC</text>
+  <text class="node-accent" x="259" y="181" text-anchor="middle">&gt;10 dB echo attenuation</text>
+
+  <!-- Silero VAD -->
+  <rect class="box" x="366" y="122" width="150" height="68"/>
+  <text class="node-title" x="441" y="148" text-anchor="middle">Silero VAD v5</text>
+  <text class="node-sub" x="441" y="166" text-anchor="middle">ONNX Runtime (CPU)</text>
+  <text class="node-accent" x="441" y="181" text-anchor="middle">512-sample frames</text>
+
+  <!-- Speech Segmenter -->
+  <rect class="box" x="548" y="122" width="166" height="68"/>
+  <text class="node-title" x="631" y="148" text-anchor="middle">Speech Segmenter</text>
+  <text class="node-sub" x="631" y="166" text-anchor="middle">Pre-roll ring buffer</text>
+  <text class="node-accent" x="631" y="181" text-anchor="middle">800 ms endpointing</text>
+
+  <!-- Turn Orchestrator -->
+  <rect class="box-core" x="746" y="118" width="168" height="76"/>
+  <text class="node-title" x="830" y="145" text-anchor="middle">Turn Orchestrator</text>
+  <text class="node-sub" x="830" y="163" text-anchor="middle">asyncio · EventBus</text>
+  <text class="node-accent" x="830" y="180" text-anchor="middle">Turn Epoch N (cancellable)</text>
+
+  <!-- ASR -->
+  <rect class="box" x="944" y="122" width="132" height="68"/>
+  <text class="node-title" x="1010" y="148" text-anchor="middle">faster-whisper</text>
+  <text class="node-sub" x="1010" y="166" text-anchor="middle">CTranslate2 ASR</text>
+  <text class="node-accent" x="1010" y="181" text-anchor="middle">~250 ms / 4 s clip</text>
+
+  <!-- Top Row Arrows -->
+  <path class="arrow" d="M 152 156 L 182 156"/>
+  <path class="arrow" d="M 334 156 L 364 156"/>
+  <path class="arrow" d="M 516 156 L 546 156"/>
+  <path class="arrow-blue" d="M 714 156 L 744 156"/>
+  <path class="arrow-blue" d="M 914 148 L 942 148"/>
+  <path class="arrow-blue" d="M 944 168 L 916 168"/>
+
+  <!-- Middle Barge-In Banner -->
+  <rect class="box-cancel" x="366" y="226" width="548" height="48"/>
+  <text class="node-warn" x="640" y="247" text-anchor="middle">⚡ Barge-In Interruption Path — 40 ms Detection to Silence</text>
+  <text class="node-warn-sub" x="640" y="264" text-anchor="middle">User speech bumps Epoch N → N+1 · triggers llama.cpp abort callback · discards stale tokens · fades out playback queue</text>
+
+  <!-- Barge-in arrows -->
+  <path class="arrow-warn" d="M 631 190 L 631 224"/>
+  <path class="arrow-warn" d="M 830 226 L 830 196"/>
+
+  <!-- Bottom Row Panel: Memory, Streaming Generation & Speech Output -->
+  <rect class="panel" x="28" y="288" width="1064" height="128"/>
+  <text class="sec-label" x="44" y="308">2 · CONTEXT RECALL, STREAMING GENERATION &amp; SPEECH-SYNCHRONIZED PLAYBACK</text>
+
+  <!-- Speaker -->
+  <rect class="box-io" x="44" y="326" width="108" height="68"/>
+  <text class="node-title" x="98" y="355" text-anchor="middle">Speakers</text>
+  <text class="node-sub" x="98" y="374" text-anchor="middle">Duplex clock</text>
+
+  <!-- Playback Queue -->
+  <rect class="box" x="184" y="326" width="150" height="68"/>
+  <text class="node-title" x="259" y="352" text-anchor="middle">Playback Queue</text>
+  <text class="node-sub" x="259" y="370" text-anchor="middle">Segment markers</text>
+  <text class="node-accent" x="259" y="385" text-anchor="middle">Fade-out on epoch bump</text>
+
+  <!-- Kokoro TTS -->
+  <rect class="box" x="366" y="326" width="150" height="68"/>
+  <text class="node-title" x="441" y="352" text-anchor="middle">Kokoro-82M TTS</text>
+  <text class="node-sub" x="441" y="370" text-anchor="middle">ONNX Runtime (CPU)</text>
+  <text class="node-accent" x="441" y="385" text-anchor="middle">~1.6 s first clause</text>
+
+  <!-- Sentence Chunker -->
+  <rect class="box" x="548" y="326" width="166" height="68"/>
+  <text class="node-title" x="631" y="352" text-anchor="middle">Sentence Chunker</text>
+  <text class="node-sub" x="631" y="370" text-anchor="middle">Clause / sentence split</text>
+  <text class="node-accent" x="631" y="385" text-anchor="middle">Streams while LLM runs</text>
+
+  <!-- llama.cpp LLM -->
+  <rect class="box-core" x="746" y="322" width="168" height="76"/>
+  <text class="node-title" x="830" y="348" text-anchor="middle">llama.cpp LLM</text>
+  <text class="node-sub" x="830" y="366" text-anchor="middle">Qwen3.5-4B Q4_K_M</text>
+  <text class="node-accent" x="830" y="383" text-anchor="middle">Abortable token stream</text>
+
+  <!-- Memory & Context Builder -->
+  <rect class="box-mem" x="944" y="322" width="132" height="76"/>
+  <text class="node-title" x="1010" y="346" text-anchor="middle">Context &amp; Memory</text>
+  <text class="node-sub" x="1010" y="364" text-anchor="middle">SQLite WAL + FTS5</text>
+  <text class="node-accent" x="1010" y="381" text-anchor="middle">MiniLM · ~60 ms recall</text>
+
+  <!-- Bottom Row Arrows (right to left) -->
+  <path class="arrow-blue" d="M 1010 190 L 1010 320"/>
+  <path class="arrow-blue" d="M 944 360 L 916 360"/>
+  <path class="arrow-blue" d="M 746 360 L 716 360"/>
+  <path class="arrow-blue" d="M 548 360 L 518 360"/>
+  <path class="arrow-blue" d="M 366 360 L 336 360"/>
+  <path class="arrow" d="M 184 360 L 154 360"/>
+
+  <!-- Far-end AEC reference arrow -->
+  <path class="arrow-ref" d="M 259 326 L 259 192"/>
+  <text class="edge-label" x="267" y="256">far-end ref</text>
+
+  <!-- Barge-in abort arrows to LLM & Playback -->
+  <path class="arrow-warn" d="M 830 274 L 830 320"/>
+  <path class="arrow-warn" d="M 366 250 L 296 250 L 296 324"/>
+  <text class="edge-warn" x="303" y="243">flush</text>
+
+  <!-- Footer Metrics Bar -->
+  <rect class="pill" x="28" y="428" width="1064" height="28"/>
+  <text class="pill-text" x="560" y="446" text-anchor="middle">Verified Quality Gate: 1,196 backend + 95 frontend tests · mypy strict · Windows &amp; Linux CI · 29 ADRs · Socket-enforced offline invariant</text>
+</svg>

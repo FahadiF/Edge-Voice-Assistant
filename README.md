@@ -122,16 +122,12 @@ Something not working? **[docs/development/TROUBLESHOOTING.md](docs/development/
 
 ## Architecture
 
-```
-Microphone ─► WebRTC APM ─► Silero VAD ─► Segmenter ─► ASR ─► Context Builder
-               (AEC/NS/AGC)                                          │
-                                                                     ▼
-Speaker  ◄── Playback ◄── TTS ◄── Sentence chunker ◄── LLM (streaming)
-```
+![Edge Voice Assistant concurrent voice pipeline and epoch barge-in architecture](docs/architecture/assets/eva-pipeline.svg)
 
 Every stage runs concurrently — the language model streams tokens while earlier sentences
 are already being spoken. A turn-epoch system makes each stage cancellable mid-flight,
-which is what makes interruption feel instant.
+which is what makes interruption feel instant. See also the
+**[layered ports-and-adapters diagram](docs/architecture/assets/eva-system-architecture.svg)**.
 
 **Default local stack**
 

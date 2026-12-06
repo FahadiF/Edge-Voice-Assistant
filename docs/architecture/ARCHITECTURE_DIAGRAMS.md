@@ -6,8 +6,12 @@ unless a diagram is explicitly labeled "Future" — future diagrams describe
 intended, not-yet-built shapes and should not be mistaken for current
 behavior.
 
-All diagrams are Mermaid; they render natively in GitHub, GitLab, and most
-modern Markdown viewers.
+All diagrams below include Mermaid source (rendered natively on GitHub/GitLab) plus
+mobile-friendly pre-rendered SVG companions in `docs/architecture/assets/`:
+
+![Layered Ports and Adapters Architecture](assets/eva-system-architecture.svg)
+
+![Concurrent Voice Pipeline and Barge-In Architecture](assets/eva-pipeline.svg)
 
 ## 1. Overall System Architecture
 
