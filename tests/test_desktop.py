@@ -342,4 +342,3 @@ def test_get_icon_path_resolves_desktop_assets() -> None:
     assert ico.name == "icon.ico"
     assert png.name == "icon.png"
     assert svg.name == "icon.svg"
-

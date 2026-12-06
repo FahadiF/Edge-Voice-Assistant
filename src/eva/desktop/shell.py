@@ -25,7 +25,7 @@ from typing import Any, Protocol
 
 from eva.config import get_app_paths, load_settings
 from eva.desktop.client import DesktopClient
-from eva.desktop.platform import create_platform, get_icon_path
+from eva.desktop.platform import create_platform
 from eva.desktop.state import MIN_HEIGHT, MIN_WIDTH, DesktopState
 from eva.desktop.supervisor import ServerSupervisor
 from eva.desktop.tray import TrayController
@@ -47,9 +47,6 @@ def _setup_windows_app_user_model_id() -> None:
             ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID(APP_USER_MODEL_ID)
         except Exception:
             logger.debug("Could not set AppUserModelID", exc_info=True)
-
-
-
 
 
 class _WindowLike(Protocol):
@@ -272,7 +269,6 @@ def main() -> int:
         js_api=bridge,
     )
     bridge._window = window  # the bridge needs the window for the Save dialog
-
 
     controller = WindowController(
         window,

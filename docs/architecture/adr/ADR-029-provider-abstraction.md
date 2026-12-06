@@ -40,11 +40,15 @@ began; they are Decisions 1–6 here.
 class LLMEngine(ABC):
     def count_tokens(self, text: str) -> int: ...
     @abstractmethod
-    def stream(self, messages, params, should_abort, *, tools=()) -> Generator[str, None, GenerationOutcome]: ...
+    def stream(
+        self, messages, params, should_abort, *, tools=()
+    ) -> Generator[str, None, GenerationOutcome]: ...
+
 
 @runtime_checkable
 class LocalWeights(Protocol):
     device: str
+
     def load(self) -> None: ...
     def unload(self) -> None: ...
 ```
@@ -173,7 +177,10 @@ inventing a second classification mechanism.
 class SecretStore(ABC):
     def get(self, ref: str) -> str: ...
 
-class EnvSecretStore(SecretStore): ...      # base install: EVA_SECRET_<REF>
+
+class EnvSecretStore(SecretStore): ...  # base install: EVA_SECRET_<REF>
+
+
 class KeyringSecretStore(SecretStore): ...  # optional `[secrets]` extra
 ```
 

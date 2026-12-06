@@ -2,7 +2,7 @@
 ![Python](https://img.shields.io/badge/python-3.12+-blue)
 ![Platform](https://img.shields.io/badge/platform-Windows%20%7C%20Linux-success)
 ![License](https://img.shields.io/badge/License-Apache%202.0-blue)
-![Tests](https://img.shields.io/badge/tests-1156%20passing-brightgreen)
+[![CI](https://github.com/FahadiF/Edge-Voice-Assistant/actions/workflows/ci.yml/badge.svg)](https://github.com/FahadiF/Edge-Voice-Assistant/actions/workflows/ci.yml)
 
 # Edge Voice Assistant (EVA) <img width="25" height="25" alt="icon" src="https://github.com/user-attachments/assets/71fe0186-e329-4410-98e9-b1287b17b382" />
 

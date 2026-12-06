@@ -41,7 +41,6 @@ def get_icon_path(fmt: str = "ico") -> Path:
 
 
 class TrayIconState(StrEnum):
-
     """The visual states the tray icon can show (mapped from supervisor state
     by the controller, so this stays UI-only)."""
 
@@ -192,13 +191,10 @@ class PystrayDesktopPlatform(DesktopPlatform):
             except Exception:
                 logger.debug("Failed to render EVA tray icon", exc_info=True)
 
-
-
         image = Image.new("RGBA", (size, size), (0, 0, 0, 0))
         draw = ImageDraw.Draw(image)
         draw.ellipse((8, 8, size - 8, size - 8), fill=_ICON_RGB[state])
         return image
-
 
 
 def create_platform() -> DesktopPlatform | None:
