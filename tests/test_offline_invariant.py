@@ -511,9 +511,7 @@ def test_pinned_prefetch_resolves_default_revision_offline(
     manager = ModelManager(app_paths)
     info = manager.info("faster-whisper/small")
     cache = app_paths.models_dir / info.kind
-    snapshot = (
-        cache / f"models--{info.hf_repo.replace('/', '--')}" / "snapshots" / info.hf_revision
-    )
+    snapshot = cache / f"models--{info.hf_repo.replace('/', '--')}" / "snapshots" / info.hf_revision
 
     def fake_prefetch(**kwargs: object) -> str:
         assert kwargs["revision"] == info.hf_revision
